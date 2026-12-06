@@ -2,6 +2,8 @@
 
 Tic-tac-toe bertema pixel. Kamu main sebagai kucing tuxedo hitam-putih bermata kuning, melawan ikan (komputer).
 
+**▶ Main online: https://nayyen.github.io/simple-ticktacktoe/**
+
 - Animasi 8-bit tiap aksi: bidak muncul, garis menang berkedip, papan goyang saat kalah, konfeti saat menang, kucing kedip/loncat/sedih
 - Suara chiptune buat langkah, menang (plus "meong"), kalah, dan seri
 - Musik latar, bisa dimatikan pakai tombol **Suara** (pilihannya diingat)
@@ -9,7 +11,14 @@ Tic-tac-toe bertema pixel. Kamu main sebagai kucing tuxedo hitam-putih bermata k
 
 ## Cara main
 
-Buka `index.html` di browser, atau jalankan server lokal:
+Paling gampang lewat link di atas. Untuk main di komputer sendiri, clone repo ini:
+
+```
+git clone https://github.com/nayyen/simple-ticktacktoe.git
+cd simple-ticktacktoe
+```
+
+Lalu buka `index.html` di browser, atau jalankan server lokal:
 
 ```
 python -m http.server 8765
@@ -25,19 +34,6 @@ lalu buka http://localhost:8765. Musik baru bunyi setelah klik pertama (aturan a
 | `style.css` | Tema pixel & animasi |
 | `game.js` | Logika game, bot, sprite pixel, audio |
 
-## Push ke GitHub
+## Deploy
 
-Pakai GitHub CLI:
-
-```
-gh repo create nayyen-simple-tictacktoe --public --source . --push
-```
-
-Atau manual: buat repo kosong di github.com, lalu:
-
-```
-git remote add origin https://github.com/<username>/nayyen-simple-tictacktoe.git
-git push -u origin main
-```
-
-Biar bisa dimainkan online: di repo GitHub buka **Settings → Pages**, pilih branch `main`, folder `/ (root)`.
+Game ini di-host di **GitHub Pages** dari branch `main`, folder `/ (root)`. Tiap `git push` ke `main` otomatis memperbarui versi online dalam 1–2 menit.
