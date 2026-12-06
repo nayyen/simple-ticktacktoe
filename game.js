@@ -70,6 +70,73 @@ const FISH = [
 
 const SPRITES = { P: pixelSvg(CAT), B: pixelSvg(FISH) };
 
+// --- Audio 8-bit pakai Web Audio API (tanpa file suara) ---
+let ctx, musicTimer, step = 0;
+let muted = localStorage.getItem('muted') === '1';
+
+function beep(freq, dur, { type = 'square', at = 0, vol = 0.15, to } = {}) {
+  if (muted) return;
+  ctx ??= new AudioContext();
+  const t = ctx.currentTime + at;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+
+const SFX = {
+  player: () => beep(660, 0.08),
+  bot: () => beep(330, 0.08, { type: 'triangle' }),
+  win: () => {
+    [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.15, { at: i * 0.12 }));
+    // "meong": nada naik lalu turun
+    beep(500, 0.25, { type: 'sawtooth', at: 0.6, vol: 0.08, to: 900 });
+    beep(900, 0.35, { type: 'sawtooth', at: 0.85, vol: 0.08, to: 450 });
+  },
+  lose: () => [392, 349, 311, 262].forEach((f, i) => beep(f, 0.3, { type: 'triangle', at: i * 0.25, vol: 0.2 })),
+  draw: () => { beep(440, 0.2); beep(440, 0.2, { at: 0.25 }); },
+};
+
+// Musik latar: loop melodi pentatonik pendek + bass
+const MELODY = [523, 0, 659, 784, 659, 0, 880, 784, 659, 0, 587, 659, 523, 0, 392, 0];
+const BASS = [131, 196, 175, 196];
+
+function startMusic() {
+  if (musicTimer || muted) return;
+  musicTimer = setInterval(() => {
+    const note = MELODY[step % MELODY.length];
+    if (note) beep(note, 0.16, { vol: 0.03 });
+    if (step % 4 === 0) beep(BASS[(step / 4) % BASS.length], 0.35, { type: 'triangle', vol: 0.06 });
+    step++;
+  }, 220);
+}
+
+function stopMusic() {
+  clearInterval(musicTimer);
+  musicTimer = null;
+}
+
+const muteBtn = document.getElementById('mute');
+function showMute() {
+  muteBtn.textContent = muted ? 'Suara: OFF' : 'Suara: ON';
+  muteBtn.setAttribute('aria-pressed', muted);
+}
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  localStorage.setItem('muted', muted ? '1' : '0');
+  muted ? stopMusic() : startMusic();
+  showMute();
+});
+showMute();
+// Browser melarang autoplay: musik baru mulai setelah klik pertama
+document.addEventListener('click', startMusic, { once: true });
+
 // --- Tampilan ---
 const boardEl = document.getElementById('board');
 const mascotEl = document.getElementById('mascot');
@@ -135,6 +202,7 @@ function start() {
 function place(i, who) {
   board[i] = who;
   cells[i].innerHTML = SPRITES[who];
+  SFX[who === 'P' ? 'player' : 'bot']();
   cells[i].classList.add('filled');
   cells[i].setAttribute('aria-label', `Kotak ${i + 1}, ${who === 'P' ? 'kamu' : 'bot'}`);
 }
@@ -163,6 +231,7 @@ function check() {
   winLine(board)?.forEach(i => cells[i].classList.add('win'));
   statusEl.textContent = { P: 'Kamu menang! Meong!', B: 'Yah, kalah sama ikan...', draw: 'Seri!' }[result];
   setMascot({ P: 'happy', B: 'sad', draw: 'normal' }[result]);
+  SFX[{ P: 'win', B: 'lose', draw: 'draw' }[result]]();
   if (result === 'P') { animate(mascotEl, 'jump'); confetti(); }
   if (result === 'B') { animate(boardEl, 'shake'); animate(mascotEl, 'sad'); }
   if (result === 'draw') animate(boardEl, 'dim');
