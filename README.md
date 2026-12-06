@@ -34,6 +34,3 @@ lalu buka http://localhost:8765. Musik baru bunyi setelah klik pertama (aturan a
 | `style.css` | Tema pixel & animasi |
 | `game.js` | Logika game, bot, sprite pixel, audio |
 
-## Deploy
-
-Game ini di-host di **GitHub Pages** dari branch `main`, folder `/ (root)`. Tiap `git push` ke `main` otomatis memperbarui versi online dalam 1–2 menit.
