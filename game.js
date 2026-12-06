@@ -22,8 +22,58 @@ console.assert(winner(['P', 'B', 'P', 'P', 'B', 'B', 'B', 'P', 'P']) === 'draw',
 console.assert(botMove(['B', 'B', null, 'P', 'P', null, null, null, null]) === 2, 'bot pilih menang');
 console.assert(botMove(['P', 'P', null, null, 'B', null, null, null, null]) === 2, 'bot blok');
 
+// --- Pixel art: tiap huruf = 1 pixel, '.' = transparan ---
+const COLORS = { K: '#141014', W: '#fbfbf7', Y: '#ffd23f', P: '#ff8fab', B: '#7ec8ff', O: '#ff8c42', D: '#c85a1e' };
+
+function pixelSvg(rows) {
+  let rects = '';
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (COLORS[c]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${COLORS[c]}"/>`;
+  }));
+  return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+// Kucing tuxedo hitam-putih, mata kuning
+const CAT = [
+  '.KK..........KK.',
+  '.KPK........KPK.',
+  '.KPPK......KPPK.',
+  '.KKKKKKWWKKKKKK.',
+  'KKKKKKWWWWKKKKKK',
+  'KKKYYYKWWKYYYKKK',
+  'KKKYKYKWWKYKYKKK',
+  'KKKYYYWWWWYYYKKK',
+  'KKKKKWWWWWWKKKKK',
+  'KKKKWWWPPWWWKKKK',
+  '.KKKWWWWWWWWKKK.',
+  '..KKKWWWWWWKKK..',
+  '...KKKKKKKKKK...',
+];
+const catFrame = rows => CAT.map((r, i) => rows[i] ?? r);
+const CAT_FRAMES = {
+  normal: CAT,
+  blink: catFrame({ 5: 'KKKKKKKWWKKKKKKK', 6: 'KKKYYYKWWKYYYKKK', 7: 'KKKKKKWWWWKKKKKK' }),
+  look: catFrame({ 6: 'KKKYYKKWWKYYKKKK' }),
+  happy: catFrame({ 5: 'KKKKYKKWWKKYKKKK', 6: 'KKKYKYKWWKYKYKKK', 7: 'KKKKKKWWWWKKKKKK' }),
+  sad: catFrame({ 5: 'KKKKKKKWWKKKKKKK', 6: 'KKKYYYKWWKYYYKKK', 7: 'KKKKYKWWWWKYKKKK', 8: 'KKKKBWWWWWWBKKKK' }),
+};
+
+const FISH = [
+  '....OOOOO....',
+  '..OOOOOOOO.OO',
+  '.OKOOOOOOODOO',
+  'OOOOOOOOOODO.',
+  '.OOOOOOOOODOO',
+  '..OOOOOOOO.OO',
+  '....OOOOO....',
+];
+
+const SPRITES = { P: pixelSvg(CAT), B: pixelSvg(FISH) };
+
 // --- Tampilan ---
 const boardEl = document.getElementById('board');
+const mascotEl = document.getElementById('mascot');
+const setMascot = name => (mascotEl.innerHTML = pixelSvg(CAT_FRAMES[name]));
 const statusEl = document.getElementById('status');
 const cells = [];
 let board, over, busy;
@@ -40,16 +90,17 @@ function start() {
   board = Array(9).fill(null);
   over = busy = false;
   cells.forEach((c, i) => {
-    c.textContent = '';
+    c.innerHTML = '';
     c.className = 'cell';
     c.setAttribute('aria-label', `Kotak ${i + 1}, kosong`);
   });
   statusEl.textContent = 'Giliranmu!';
+  setMascot('normal');
 }
 
 function place(i, who) {
   board[i] = who;
-  cells[i].textContent = who === 'P' ? 'X' : 'O';
+  cells[i].innerHTML = SPRITES[who];
   cells[i].classList.add('filled');
   cells[i].setAttribute('aria-label', `Kotak ${i + 1}, ${who === 'P' ? 'kamu' : 'bot'}`);
 }
@@ -59,11 +110,15 @@ function playerMove(i) {
   place(i, 'P');
   if (check()) return;
   busy = true;
-  statusEl.textContent = 'Bot mikir...';
+  statusEl.textContent = 'Ikan mikir...';
+  setMascot('look');
   setTimeout(() => {
     place(botMove(board), 'B');
     busy = false;
-    if (!check()) statusEl.textContent = 'Giliranmu!';
+    if (!check()) {
+      statusEl.textContent = 'Giliranmu!';
+      setMascot('normal');
+    }
   }, 450);
 }
 
@@ -72,7 +127,8 @@ function check() {
   if (!result) return false;
   over = true;
   winLine(board)?.forEach(i => cells[i].classList.add('win'));
-  statusEl.textContent = { P: 'Kamu menang!', B: 'Yah, kalah...', draw: 'Seri!' }[result];
+  statusEl.textContent = { P: 'Kamu menang! Meong!', B: 'Yah, kalah sama ikan...', draw: 'Seri!' }[result];
+  setMascot({ P: 'happy', B: 'sad', draw: 'normal' }[result]);
   return true;
 }
 
