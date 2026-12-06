@@ -4,7 +4,21 @@
   --cream: #f6e7c1;
   --cream-dark: #d4c08f;
   --ink: #141014;
-  --yellow: #ffd23f;
+  --accent: #ffd23f;
+  --title: var(--accent);
+  --text: var(--cream);
+}
+
+/* Tema siang: langit biru, aksen pink */
+[data-theme="siang"] {
+  --bg: #8fd3f4;
+  --bg2: #7cc6ea;
+  --cream: #fffaf0;
+  --cream-dark: #e6d9c2;
+  --ink: #1b2a41;
+  --accent: #ff6b9d;
+  --title: #fffaf0;
+  --text: #1b2a41;
 }
 
 * { box-sizing: border-box; }
@@ -15,7 +29,7 @@ body {
   display: grid;
   place-items: center;
   background: repeating-conic-gradient(var(--bg) 0 25%, var(--bg2) 0 50%) 0 0 / 32px 32px;
-  color: var(--cream);
+  color: var(--text);
   font-family: 'Press Start 2P', monospace;
 }
 
@@ -24,7 +38,7 @@ main { text-align: center; padding: 16px; }
 h1 {
   font-size: clamp(14px, 4vw, 22px);
   line-height: 1.6;
-  color: var(--yellow);
+  color: var(--title);
   text-shadow: 3px 3px 0 var(--ink);
   margin: 0 0 16px;
 }
@@ -64,23 +78,23 @@ svg { display: block; width: 100%; height: 100%; }
 }
 
 .cell.filled { cursor: default; }
-.cell:focus-visible { outline: 4px solid var(--yellow); outline-offset: -4px; }
+.cell:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
 
-.controls { display: flex; gap: 12px; justify-content: center; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
 .controls button {
   font: inherit;
   font-size: 12px;
   padding: 12px 14px;
   border: 0;
-  background: var(--yellow);
+  background: var(--accent);
   color: var(--ink);
   box-shadow: 4px 4px 0 #000;
   cursor: pointer;
 }
 
 .controls button:active { translate: 4px 4px; box-shadow: none; }
-.controls button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+.controls button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
 @media (max-width: 400px) {
   .board { --cell: 80px; }
@@ -98,7 +112,7 @@ svg { display: block; width: 100%; height: 100%; }
 }
 
 .cell.win { animation: blink 0.4s steps(1) infinite; }
-@keyframes blink { 50% { background: var(--yellow); } }
+@keyframes blink { 50% { background: var(--accent); } }
 
 .board.shake { animation: shake 0.4s steps(4); }
 @keyframes shake {

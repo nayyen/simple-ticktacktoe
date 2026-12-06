@@ -134,6 +134,16 @@ muteBtn.addEventListener('click', () => {
   showMute();
 });
 showMute();
+// --- Tema warna (malam / siang), diingat di localStorage ---
+const themeBtn = document.getElementById('theme');
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  themeBtn.textContent = name === 'siang' ? 'Tema: Siang' : 'Tema: Malam';
+  localStorage.setItem('theme', name);
+}
+themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'siang' ? 'malam' : 'siang'));
+setTheme(localStorage.getItem('theme') || 'malam');
+
 // Browser melarang autoplay: musik baru mulai setelah klik pertama
 document.addEventListener('click', startMusic, { once: true });
 
