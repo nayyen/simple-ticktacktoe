@@ -73,7 +73,38 @@ const SPRITES = { P: pixelSvg(CAT), B: pixelSvg(FISH) };
 // --- Tampilan ---
 const boardEl = document.getElementById('board');
 const mascotEl = document.getElementById('mascot');
-const setMascot = name => (mascotEl.innerHTML = pixelSvg(CAT_FRAMES[name]));
+let mascotState;
+function setMascot(name) {
+  mascotState = name;
+  mascotEl.innerHTML = pixelSvg(CAT_FRAMES[name]);
+}
+
+// Jalankan ulang animasi CSS walau class-nya sama dengan sebelumnya
+function animate(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+// Kucing kedip sesekali saat santai
+setInterval(() => {
+  if (mascotState !== 'normal') return;
+  mascotEl.innerHTML = pixelSvg(CAT_FRAMES.blink);
+  setTimeout(() => mascotState === 'normal' && setMascot('normal'), 150);
+}, 3000);
+
+function confetti() {
+  const colors = ['#ffd23f', '#ff8fab', '#7ec8ff', '#fbfbf7', '#ff8c42'];
+  for (let i = 0; i < 40; i++) {
+    const bit = document.createElement('div');
+    bit.className = 'confetti';
+    bit.style.left = `${Math.random() * 100}vw`;
+    bit.style.background = colors[i % colors.length];
+    bit.style.animationDelay = `${Math.random() * 0.5}s`;
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 2200);
+  }
+}
 const statusEl = document.getElementById('status');
 const cells = [];
 let board, over, busy;
@@ -81,6 +112,7 @@ let board, over, busy;
 for (let i = 0; i < 9; i++) {
   const cell = document.createElement('button');
   cell.className = 'cell';
+  cell.style.setProperty('--i', i);
   cell.addEventListener('click', () => playerMove(i));
   boardEl.append(cell);
   cells.push(cell);
@@ -89,6 +121,8 @@ for (let i = 0; i < 9; i++) {
 function start() {
   board = Array(9).fill(null);
   over = busy = false;
+  boardEl.className = 'board';
+  mascotEl.className = 'mascot';
   cells.forEach((c, i) => {
     c.innerHTML = '';
     c.className = 'cell';
@@ -129,8 +163,18 @@ function check() {
   winLine(board)?.forEach(i => cells[i].classList.add('win'));
   statusEl.textContent = { P: 'Kamu menang! Meong!', B: 'Yah, kalah sama ikan...', draw: 'Seri!' }[result];
   setMascot({ P: 'happy', B: 'sad', draw: 'normal' }[result]);
+  if (result === 'P') { animate(mascotEl, 'jump'); confetti(); }
+  if (result === 'B') { animate(boardEl, 'shake'); animate(mascotEl, 'sad'); }
+  if (result === 'draw') animate(boardEl, 'dim');
   return true;
 }
 
-document.getElementById('restart').addEventListener('click', start);
+function restart() {
+  if (busy) return; // tunggu bot selesai jalan
+  busy = true;
+  boardEl.classList.add('reset');
+  setTimeout(start, 650); // 8 x 40ms delay + 300ms animasi
+}
+
+document.getElementById('restart').addEventListener('click', restart);
 start();

@@ -85,3 +85,53 @@ svg { display: block; width: 100%; height: 100%; }
 @media (max-width: 400px) {
   .board { --cell: 80px; }
 }
+
+/* --- Animasi: steps() biar geraknya patah-patah ala 8-bit --- */
+.cell { transition: translate 0.1s steps(2), background 0.1s steps(2); }
+.cell:not(.filled):hover { translate: 0 -2px; background: #fff6dc; }
+
+.cell svg { animation: pop 0.3s steps(3); }
+@keyframes pop {
+  0% { scale: 0; }
+  66% { scale: 1.2; }
+  100% { scale: 1; }
+}
+
+.cell.win { animation: blink 0.4s steps(1) infinite; }
+@keyframes blink { 50% { background: var(--yellow); } }
+
+.board.shake { animation: shake 0.4s steps(4); }
+@keyframes shake {
+  25% { translate: -6px 0; }
+  50% { translate: 6px 0; }
+  75% { translate: -4px 0; }
+}
+
+.board.dim { animation: dim 0.8s steps(4); }
+@keyframes dim { 50% { filter: brightness(0.5); } }
+
+.board.reset .cell svg {
+  animation: out 0.3s steps(3) forwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+@keyframes out { to { scale: 0; } }
+
+.mascot.jump { animation: jump 0.5s steps(4) 3; }
+@keyframes jump { 50% { translate: 0 -16px; } }
+
+.mascot.sad { animation: sad 1s steps(2); }
+@keyframes sad { 50% { translate: 0 6px; } }
+
+.confetti {
+  position: fixed;
+  top: -12px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  animation: fall 1.6s steps(16) forwards;
+}
+@keyframes fall { to { translate: 0 110vh; rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
